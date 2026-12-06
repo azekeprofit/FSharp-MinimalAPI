@@ -50,13 +50,14 @@ module Program =
             return Typed.ofOption item }))
         |> ignore
 
-        let (|Null|Value|) (x: Nullable<_>) =
-            if x.HasValue then Value x.Value
-            else Null
+        let (|Some|None|) (x: Nullable<_>) =
+            if x.HasValue
+            then Some x.Value
+            else None
 
         let productDescription (p:DB.Product)=
             let price price=
-                match price with Value p ->p.ToString() | Null -> "not set"
+                match price with Some p -> p.ToString() | None -> "not set"
             Some $" Product: {p.Name}, code {p.Code}, price {price p.Price}"
 
         app.MapGet("/product-tell/{id}",

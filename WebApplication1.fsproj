@@ -2,7 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
-    <Nullable>true</Nullable>
   </PropertyGroup>
 
   <ItemGroup>
