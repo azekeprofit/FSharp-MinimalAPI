@@ -50,17 +50,22 @@ module Program =
             return Typed.ofOption item }))
         |> ignore
 
+        let (|Null|Value|) (x: Nullable<_>) =
+            if x.HasValue then Value x.Value
+            else Null
 
         let productDescription (p:DB.Product)=
             let price price=
-                match Option.ofNullable price with Some p ->p.ToString() | None -> "not set"
+                match price with Value p ->p.ToString() | Null -> "not set"
             Some $" Product: {p.Name}, code {p.Code}, price {price p.Price}"
 
         app.MapGet("/product-tell/{id}",
             Func<int,ProductService, Task<Results<Ok<string>, NotFound>>>(fun id products ->
             task{
             let! item=products.get id
-            return Typed.ofOption(item|>Option.bind productDescription)
+            return item
+            |>Option.bind productDescription
+            |>Typed.ofOption
             }))
         |> ignore
 
