@@ -50,13 +50,24 @@ module Program =
             return Typed.ofOption item }))
         |> ignore
 
-        let hand=Func<DB.ProductInputDTO,ProductService, _>(
-            fun input products ->
-                        task{
-                        let! newProduct=products.add input
-                        return TypedResults.Ok $"/items/{newProduct.Id}" })
 
-        app.MapPut("/items", hand)
+        let productDescription (p:DB.Product)=
+            let price price=
+                match Option.ofNullable price with Some p ->p.ToString() | None -> "not set"
+            Some $" Product: {p.Name}, code {p.Code}, price {price p.Price}"
+
+        app.MapGet("/product-tell/{id}",
+            Func<int,ProductService, Task<Results<Ok<string>, NotFound>>>(fun id products ->
+            task{
+            let! item=products.get id
+            return Typed.ofOption(item|>Option.bind productDescription)
+            }))
+        |> ignore
+
+        app.MapPut("/items", Func<DB.ProductInputDTO,ProductService, _>(fun input products ->
+            task{
+            let! newProduct=products.add input
+            return TypedResults.Ok $"/items/{newProduct.Id}" }))
         |> ignore
 
         app.MapPost("/items",

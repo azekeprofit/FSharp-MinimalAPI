@@ -2,11 +2,13 @@
 
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
+    <Nullable>true</Nullable>
   </PropertyGroup>
 
   <ItemGroup>
     <Compile Include="typed.fs" />
     <Compile Include="migrations\create.fs" />
+    <Compile Include="migrations\fields.fs" />
     <Compile Include="db.fs" />
     <Compile Include="Services.fs" />
     <Compile Include="Program.fs" />

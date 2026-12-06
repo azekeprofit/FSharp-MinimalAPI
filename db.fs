@@ -7,9 +7,16 @@ open Microsoft.Data.Sqlite
 open FluentMigrator.Runner
 open System.ComponentModel.DataAnnotations;
 
-
-type ProductInputDTO={ Name:string }
-type Product={ [<Key>] Id:int64; Name:string }
+type ProductInputDTO={
+    Name:string
+    Code:string
+    Price: System.Nullable<int>
+}
+[<CLIMutable>]
+type Product={
+    [<Key>] Id:int64;
+    ...ProductInputDTO
+}
 
 let makeProduct id (input:ProductInputDTO)=
     { Id=id; ...input}:Product // using F# 11 newest feature: record spread
