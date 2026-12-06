@@ -6,6 +6,7 @@ open Microsoft.AspNetCore.Builder
 open Microsoft.Extensions.DependencyInjection
 open Microsoft.AspNetCore.Mvc
 open Microsoft.Extensions.Hosting
+open Microsoft.AspNetCore.Http
 open Microsoft.AspNetCore.Http.HttpResults // Contains Ok<T>, NotFound, etc.
 
 
@@ -46,16 +47,16 @@ module Program =
             Func<int,ProductService, Task<Results<Ok<DB.Product>, NotFound>>>(fun id products ->
             task{
             let! item=products.get id
-            return match item with
-                    | Some item -> Typed.Ok item
-                    | None      -> Typed.NotFound() }))
+            return Typed.ofOption item }))
         |> ignore
 
-        app.MapPut("/items",
-            Func<DB.ProductInputDTO,ProductService, Task<Results<Ok<DB.Product>, _>>>(fun input products ->
-            task{
-            let! newProduct=products.add input
-            return Typed.CreatedAt $"/items/{newProduct.Id}" }))
+        let hand=Func<DB.ProductInputDTO,ProductService, _>(
+            fun input products ->
+                        task{
+                        let! newProduct=products.add input
+                        return TypedResults.Ok $"/items/{newProduct.Id}" })
+
+        app.MapPut("/items", hand)
         |> ignore
 
         app.MapPost("/items",

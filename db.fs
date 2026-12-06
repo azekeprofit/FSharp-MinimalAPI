@@ -11,8 +11,8 @@ open System.ComponentModel.DataAnnotations;
 type ProductInputDTO={ Name:string }
 type Product={ [<Key>] Id:int64; Name:string }
 
-let makeProduct id (inputProduct:ProductInputDTO)=
-    { Id=id; Name=inputProduct.Name}
+let makeProduct id (input:ProductInputDTO)=
+    { Id=id; ...input}:Product // using F# 11 newest feature: record spread
 
 
 let connectionString() =
@@ -37,23 +37,3 @@ let migrate (services:IServiceCollection) =
         migrationRunner.MigrateUp()
 
 let createConnection() = new SqliteConnection(connectionString())
-
-type ProductService()=
-    member _.list()=
-        task{
-        use conn=createConnection()
-        return! conn.QueryAsync<Product> "Select * from Products" }
-    member _.get id=
-        task {
-        use conn=createConnection()
-        let! result=conn.QueryFirstOrDefaultAsync<Product>("Select * from Products where id=@id",{| id=id |})
-        return Option.ofObj result }
-    member _.add (input:ProductInputDTO)=
-        task {
-        use conn=createConnection()
-        let! newId=conn.QuerySingleAsync<int64>("INSERT INTO Products (Name) VALUES (@Name) returning id", input)
-        return makeProduct newId input }
-    member _.update (input:Product)=
-        task {
-        use conn=createConnection()
-        return! conn.ExecuteAsync("UPDATE Products SET Name = @Name WHERE Id = @Id", input) }

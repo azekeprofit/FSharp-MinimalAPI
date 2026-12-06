@@ -22,3 +22,5 @@ module Typed =
     let inline BadRequest()=from(TypedResults.BadRequest())
     let inline Bytes (b:byte array)=from(TypedResults.Bytes b)
     let inline Unauthorized ()=from(TypedResults.Unauthorized())
+
+    let inline ofOption v=match v with Some v -> Ok v | None -> NotFound()
